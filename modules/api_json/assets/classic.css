@@ -1,0 +1,347 @@
+/*
+ * Modern look for Cypht's own pages (settings, accounts, contacts, filters, calendar, …), so moving
+ * between the new interface and the rest of Cypht feels like one product. Same type, greys and
+ * one ink-blue accent as the new interface. Only colours, type, spacing and corners change;
+ * layout and behaviour stay Cypht's.
+ */
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/source-sans-3-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/source-sans-3-latin-600.woff2") format("woff2"); }
+
+:root {
+  --fs-13:.8125rem; --fs-14:.875rem; --fs-16:1rem; --fs-18:1.125rem; --fs-21:1.3125rem; --fs-28:1.75rem;
+  --m-sel:#eef1f8; --m-sp-1:4px; --m-sp-2:8px; --m-sp-3:12px; --m-sp-4:16px; --m-sp-6:24px; --m-r-s:6px; --m-r:8px; --m-r-l:12px;
+  --m-bg: #fcfcfb; --m-side: #f3f3f1; --m-ink: #1e1f23; --m-mute: #5f616a; --m-rule: #e4e4e1; --m-edge: #e4e4e1;
+  --m-acc: #2f55b5; --m-on-acc: #fff; --m-soft: #e6ecf9; --m-field: #efefed; --m-raise: #fff; --m-danger: #b3261e;
+  --bs-body-font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; --bs-body-font-size: var(--fs-16);
+  --bs-body-bg: var(--m-bg); --bs-body-color: var(--m-ink); --bs-border-color: var(--m-rule);
+  --bs-primary: var(--m-acc); --bs-primary-rgb: 47, 85, 181; --bs-link-color: var(--m-acc); --bs-link-color-rgb: 47, 85, 181;
+  --bs-link-hover-color: #24438f; --bs-secondary-color: var(--m-mute); --bs-tertiary-bg: var(--m-side);
+  --bs-border-radius: 8px; --bs-border-radius-sm: 6px; --bs-border-radius-lg: 12px;
+  --bs-focus-ring-color: rgba(47, 85, 181, .35);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --m-bg: #18191c; --m-side: #202125; --m-ink: #f0f0f2; --m-mute: #b8bac2; --m-rule: #44464f; --m-edge: #7c7f8b;
+    --m-acc: #9db6f5; --m-on-acc: #14161b; --m-soft: #33446e; --m-field: #30323a; --m-raise: #2b2d34; --m-danger: #ff9d94; --m-sel: #2a3347;
+    --bs-primary-rgb: 157, 182, 245; --bs-link-color-rgb: 157, 182, 245; --bs-link-hover-color: #c2d2fa; color-scheme: dark;
+  }
+}
+
+html, body { background: var(--m-bg) !important; color: var(--m-ink); }
+body, input, select, textarea, button, .btn, .form-control, .form-select { font-family: var(--bs-body-font-family) !important; }
+body { font-size: var(--fs-16); line-height: 1.5; font-variant-numeric: tabular-nums; }
+a, .btn-link { color: var(--m-acc); }
+:focus-visible { outline: 2px solid var(--m-acc) !important; outline-offset: 2px; box-shadow: none !important; }
+
+/* Sidebar */
+.folder_cell, .folder_list { background: var(--m-side) !important; color: var(--m-ink); border-right: 1px solid var(--m-rule); }
+.folder_cell .app-logo { filter: grayscale(1) contrast(1.2); opacity: .85; }
+.folder_list a, .folder_list .menu_settings a, .folder_list .src_name { color: var(--m-ink) !important; }
+.folder_list a:hover, .folder_list li:hover > a { background: color-mix(in srgb, var(--m-ink) 6%, transparent); border-radius: 7px; text-decoration: none; }
+.folder_list .menu-icon, .folder_list .bi { color: var(--m-mute) !important; }
+.folder_list .src_name { font-size: var(--fs-13); font-weight: 600; color: var(--m-mute) !important; text-transform: none; letter-spacing: 0; }
+.folder_list .src_name::after { filter: grayscale(1); }
+
+/* Page header and content */
+.content_cell, .main { background: var(--m-bg) !important; }
+.content_title { background: var(--m-bg) !important; border-bottom: 1px solid var(--m-rule) !important; border-top-color: var(--m-rule) !important; color: var(--m-ink); min-height: 64px; }
+.content_title, .content_title h1, .content_title .mailbox_list_title { font-size: var(--fs-21) !important; font-weight: 600; letter-spacing: 0 !important; line-height: 1.25; }
+.content_title { min-height: 64px; padding: 14px var(--m-sp-6) !important; }
+@media (max-width: 767px) { .content_title { padding: 12px var(--m-sp-4) !important; } }
+h1, h2, h3, h4, h5 { color: var(--m-ink); font-weight: 600; letter-spacing: 0; }
+h4, .card-title h4, .modal-title, .settings_subtitle { font-size: var(--fs-18); }
+h5 { font-size: var(--fs-16); }
+.btn-sm, .form-control-sm, .form-select-sm, small, .small, .form-text { font-size: var(--fs-14) !important; }
+.content_cell .fs-5 { font-size: var(--fs-18) !important; }
+.content_cell .fs-6 { font-size: var(--fs-16) !important; }
+.card, .modal-content, .dropdown-menu, .list-group-item, .accordion-item { background: var(--m-raise) !important; color: var(--m-ink); border-color: var(--m-rule) !important; }
+.card { border-radius: 12px !important; box-shadow: none !important; }
+.dropdown-menu { border-radius: 10px !important; box-shadow: 0 10px 30px rgba(20, 22, 30, .14), 0 1px 3px rgba(20, 22, 30, .12) !important; padding: 5px !important; }
+.dropdown-item { border-radius: 6px; color: var(--m-ink); }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--m-soft) !important; color: var(--m-ink); }
+hr, .border, .border-bottom, .border-top { border-color: var(--m-rule) !important; }
+.text-muted, .text-secondary, .form-text, .text-black-50 { color: var(--m-mute) !important; }
+
+/* Settings sections (accordion of links) */
+.settings_subtitle, .settings_subtitle a, .user_settings .settings_subtitle { color: var(--m-ink) !important; font-weight: 600; }
+.settings_subtitle .bi, .user_settings .bi { color: var(--m-mute) !important; }
+
+/* Forms */
+.form-control, .form-select, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], textarea, select {
+  background-color: var(--m-bg) !important; color: var(--m-ink) !important; border: 1px solid var(--m-edge) !important; border-radius: 8px !important;
+}
+.form-control:focus, .form-select:focus, input:focus, textarea:focus, select:focus { border-color: var(--m-acc) !important; box-shadow: 0 0 0 3px var(--bs-focus-ring-color) !important; }
+.input-group-text { background: var(--m-field) !important; color: var(--m-mute) !important; border-color: var(--m-rule) !important; }
+.form-check-input:checked { background-color: var(--m-acc) !important; border-color: var(--m-acc) !important; }
+label, .form-label { color: var(--m-ink); }
+
+/* Buttons: one accent, quiet secondaries */
+.btn { border-radius: 8px !important; font-weight: 600; box-shadow: none !important; }
+.btn-primary, .btn-success, .btn-info { background: var(--m-acc) !important; border-color: var(--m-acc) !important; color: var(--m-on-acc) !important; }
+.btn-primary:hover, .btn-success:hover, .btn-info:hover { background: color-mix(in srgb, var(--m-acc) 88%, var(--m-ink)) !important; }
+.btn-secondary, .btn-light, .btn-outline-secondary, .btn-outline-primary, .btn-outline-success {
+  background: var(--m-bg) !important; color: var(--m-ink) !important; border: 1px solid var(--m-edge) !important; font-weight: 500;
+}
+.btn-secondary:hover, .btn-light:hover, .btn-outline-secondary:hover, .btn-outline-primary:hover { background: var(--m-field) !important; }
+.btn-danger, .btn-outline-danger { background: var(--m-danger) !important; border-color: var(--m-danger) !important; color: var(--m-on-acc) !important; }
+.badge, .bg-primary, .bg-success { background: var(--m-soft) !important; color: var(--m-acc) !important; font-weight: 600; }
+
+/* Tables and lists (contacts, servers, filters, message lists) */
+.table { --bs-table-bg: transparent; --bs-table-color: var(--m-ink); --bs-table-border-color: var(--m-rule); --bs-table-hover-bg: color-mix(in srgb, var(--m-ink) 4%, transparent);
+  --bs-table-striped-bg: color-mix(in srgb, var(--m-ink) 3%, transparent); --bs-table-striped-color: var(--m-ink); --bs-table-hover-color: var(--m-ink);
+  --bs-table-active-color: var(--m-ink); --bs-table-active-bg: var(--m-soft); color: var(--m-ink); }
+.table > :not(caption) > * > * { color: var(--m-ink); }
+.table > thead th { color: var(--m-mute); font-size: var(--fs-14); font-weight: 600; text-transform: none; border-bottom-color: var(--m-rule); }
+.message_table td { border-color: var(--m-rule) !important; }
+.alert { border-radius: 10px !important; border: 1px solid var(--m-rule) !important; background: var(--m-raise) !important; color: var(--m-ink) !important; }
+.alert-danger { border-color: var(--m-danger) !important; }
+.nav-tabs .nav-link.active, .nav-pills .nav-link.active { background: var(--m-soft) !important; color: var(--m-ink) !important; border-color: var(--m-rule) !important; }
+.nav-link { color: var(--m-ink); }
+
+/* "Your changes are not saved": replaces Cypht's small save icon; same bar as the new interface. */
+.savebar { position: sticky; top: 0; z-index: 1070; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 16px;
+  background: var(--m-soft); color: var(--m-ink); border-bottom: 1px solid var(--m-rule); font-size: var(--fs-14); }
+.savebar-btn { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--m-r);
+  background: var(--m-acc); color: var(--m-on-acc) !important; font-weight: 600; text-decoration: none !important; }
+.savebar-btn:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 2px; }
+
+/* The way back to the new interface, on every Cypht page. */
+.modern-return { position: fixed; right: 16px; bottom: 16px; z-index: 1080; display: inline-flex; align-items: center; gap: 8px;
+  background: var(--m-ink); color: var(--m-bg) !important; text-decoration: none !important; font-weight: 600; font-size: .875rem;
+  padding: 9px 14px; border-radius: 10px; box-shadow: 0 10px 30px rgba(20, 22, 30, .2); }
+.modern-return:hover { background: var(--m-acc); color: var(--m-on-acc) !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Sidebar details found in screenshot review: nested backgrounds, light dividers in dark mode, selected item. */
+.folder_cell .main, .folder_list .main, .folder_list > div { background: transparent !important; }
+.folder_list .src_name { border-bottom-color: var(--m-rule) !important; }
+.folder_list li.selected_menu, .folder_list .selected_menu { background: var(--m-soft) !important; border-radius: 7px; }
+.folder_list .selected_menu a { font-weight: 600; }
+.folder_list .badge, .unread_count, .total_unread_count { background: transparent !important; color: var(--m-mute) !important; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .folder_cell .app-logo { filter: grayscale(1) invert(1) brightness(1.2); opacity: .8; }
+  .btn-close { filter: invert(1) grayscale(1) brightness(2); }
+}
+/* Contacts page tabs carry their own light colours. */
+.category-tab { background: var(--m-raise) !important; color: var(--m-ink) !important; border: 1px solid var(--m-rule) !important; border-radius: 10px !important; box-shadow: none !important; }
+.category-tab.active, .category-tab[aria-selected="true"] { background: var(--m-soft) !important; border-color: var(--m-acc) !important; }
+.category-tab * { color: inherit; }
+.category-tab small, .category-tab .text-muted, .category-tab p { color: var(--m-mute) !important; }
+.category-tab h3, .contact-list-header h2 { color: var(--m-ink) !important; }
+.form-floating > label { color: var(--m-mute) !important; opacity: 1 !important; }
+.form-floating > label::after { background: transparent !important; }
+.empty-state p, .empty_list { color: var(--m-mute) !important; opacity: 1 !important; }
+.empty-state { animation: none !important; opacity: 1 !important; }
+
+/* Shared chrome */
+.folder_list li.selected_menu:not(.menu_search) > a, .folder_list li.selected_menu:not(.menu_search) > a:hover, .folder_list li.selected_menu:not(.menu_search) a i.bi { color: var(--m-ink) !important; }
+.folder_list a.menu_home.selected_menu { background: transparent !important; }
+.folder_list a.menu_home { background: transparent !important; display: inline-block; }
+.menu-toggle, .menu-toggle .bi { color: var(--m-mute) !important; font-size: 20px !important; }
+.menu-toggle:hover .bi { color: var(--m-ink) !important; }
+.app-logo { height: 32px; margin-bottom: var(--m-sp-4); padding-left: var(--m-sp-4); }
+nav.collapsed .src_name_initial { display: none !important; }
+nav.collapsed .folders > li { width: 44px; height: 40px; margin: 2px auto; display: flex; align-items: center; justify-content: center; border-radius: var(--m-r); }
+nav.collapsed li.selected_menu { background: var(--m-soft) !important; }
+nav.collapsed .menu-icon { color: var(--m-mute) !important; font-size: 18px; }
+nav.collapsed li.selected_menu .menu-icon { color: var(--m-ink) !important; }
+.folder_list a, .folder_list .nav-label { font-size: var(--fs-16); }
+.folder_list .src_name { font-size: var(--fs-13); font-weight: 600; color: var(--m-mute) !important; padding-top: var(--m-sp-4) !important; padding-bottom: var(--m-sp-1) !important; border: 0 !important; }
+.folder_list .src_name .bi { font-size: 12px; }
+.folder_list .unread_count, .folder_list .total_unread_count, .folder_list [class$="_count"] { font-size: var(--fs-13); }
+.folder_list .search_terms { font-size: var(--fs-14); height: 36px; }
+.content_cell { padding-bottom: 72px !important; }
+.modern-return { font-size: var(--fs-14); min-height: 36px; padding: 8px 14px; right: 16px; bottom: 16px; }
+@media (max-width: 767px) { .modern-return { min-height: 44px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } }
+.sys_messages { top: auto !important; bottom: 72px; right: 16px !important; }
+@media (max-width: 767px) { .sys_messages { top: auto !important; bottom: 72px; left: 12px; right: 12px !important; margin: 0 !important; width: auto !important; } }
+.sys_messages .alert { background: var(--m-raise) !important; border: 1px solid var(--m-rule) !important; border-radius: var(--m-r-l) !important; box-shadow: 0 10px 30px rgba(20,22,30,.14) !important; font-size: var(--fs-14); }
+.sys_messages .bi { font-size: 18px !important; }
+.sys_messages .text-warning { color: #b26b00 !important; }
+@media (prefers-color-scheme: dark) { .sys_messages .text-warning { color: #f0b44c !important; } }
+.checkbox_cell label { width: 18px; height: 18px; background: transparent !important; border: 1.5px solid var(--m-mute) !important; border-radius: 5px !important; }
+.checkbox_cell label:hover { border-color: var(--m-ink) !important; background: transparent !important; }
+.checkbox_cell input:checked + label { background: var(--m-acc) !important; border-color: var(--m-acc) !important; }
+.checkbox_cell input:checked + label::after { color: var(--m-on-acc) !important; font-size: 13px !important; }
+.form-check-input { background-color: transparent; border: 1.5px solid var(--m-mute); }
+.toggle_link .bi { color: var(--m-mute) !important; font-size: 18px !important; }
+.toggle_link .bi-check-square-fill::before { content: "\f584"; }
+
+/* Message lists */
+.message_table .subject a, .message_table .subject a:visited { color: var(--m-ink) !important; font-size: var(--fs-16) !important; font-weight: 400; text-decoration: none; }
+.message_table .subject a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.message_table tr.unseen td.from, .message_table tr.unseen .from, .message_table tr.unseen .subject a { font-weight: 600 !important; }
+.message_table tr.unseen .subject a::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--m-acc); margin: 0 8px 1px 0; vertical-align: middle; }
+.message_table td, .message_table .from, .message_table .subject, .message_table .news_cell, .message_table .news_cell .from { color: var(--m-ink) !important; }
+.message_table .msg_date, .message_table .source, .message_table .subject div, .message_table .news_cell .msg_date, .message_table .news_cell .source { color: var(--m-mute) !important; }
+.message_table .source { font-style: normal !important; font-size: var(--fs-13) !important; font-weight: 400 !important; }
+.message_table .source .bi { display: none; }
+.message_table .from { font-size: var(--fs-16) !important; }
+.message_table .msg_date { font-size: var(--fs-13) !important; white-space: nowrap; text-align: right; }
+@media (min-width: 768px) { .message_table .msg_date { width: 150px; } }
+.message_table td { padding: 10px 12px !important; vertical-align: middle; border-color: var(--m-rule) !important; }
+.message_table tr:hover td { background: var(--m-sel) !important; }
+.message_table tr:has(input:checked) td { background: var(--m-sel) !important; }
+.message_table th { font-size: var(--fs-13); font-weight: 600; color: var(--m-mute); }
+@media (max-width: 767px) { .message_table td.news_cell { padding: 12px var(--m-sp-4) !important; } }
+.message_table tr.flagged .subject a::after { content: "\f3cb"; font-family: "bootstrap-icons"; color: var(--m-danger); font-size: 12px; margin-left: 8px; font-weight: 400; }
+.message_table .icon[title^="Flagged"] > .bi-star-half:first-child { display: none; }   /* the flag shows after the subject (above); Cypht writes it first in the marks */
+.content_title .list_meta { font-size: var(--fs-13) !important; font-weight: 400 !important; color: var(--m-mute); }
+.empty_list { font-size: var(--fs-16) !important; font-style: normal !important; color: var(--m-mute) !important; padding: 48px var(--m-sp-6) !important; text-align: center; }
+.content_title .list_controls .bi, .content_title .refresh_link .bi { color: var(--m-mute) !important; font-size: 18px !important; }
+.combined_sort, .content_title .form-select { font-size: var(--fs-14) !important; height: 36px; }
+.search_form, .search_form form { font-size: var(--fs-14) !important; color: var(--m-mute) !important; gap: var(--m-sp-2); flex-wrap: wrap; }
+.search_form .form-control-sm, .search_form .form-select-sm, .search_form .btn-sm { font-size: var(--fs-14) !important; height: 36px; }
+.search_form .reset_default_value_select { color: var(--m-mute) !important; font-size: 16px !important; }
+
+/* Page: password */
+.chg_pass_page .change_pass.row { margin-left: 0 !important; margin-right: 0 !important; }
+.chg_pass_page .change_pass > .col-lg-4 { flex: 0 0 auto; width: 100%; max-width: 400px; }
+.chg_pass_page .content_title .bi { display: none; }
+
+/* Page: login */
+.login_form > .bg-light { background: var(--m-bg) !important; }
+.login_form .card { background: var(--m-raise) !important; border: 1px solid var(--m-rule) !important; border-radius: var(--m-r-l) !important; max-width: 400px; }
+.login_form img { filter: grayscale(1) contrast(1.2); opacity: .85; max-width: 160px; }
+@media (prefers-color-scheme: dark) { .login_form img { filter: grayscale(1) invert(1) brightness(1.2); opacity: .8; } }
+.login_form .btn-primary, .login_form input[type=submit] { width: 100%; min-height: 44px; }
+
+/* Page: message */
+.js-header_date { font-size: var(--fs-14) !important; color: var(--m-mute) !important; }
+/* classic.js sets [hidden] on a Tags row of system flags only; Bootstrap's .d-flex would keep it visible */
+.small_header[hidden] { display: none !important; }
+.content_cell .js-header_subject { font-size: var(--fs-21) !important; font-weight: 600 !important; color: var(--m-ink) !important; line-height: 1.25; }
+.small_header .col-md-2 { flex: 0 0 72px; max-width: 72px; }
+.small_header .col-md-10 { flex: 1 1 auto; max-width: none; }
+.small_header .text-muted, .small_header span.text-muted { font-size: var(--fs-14) !important; }
+.js-header_from, .js-header_to { font-size: var(--fs-14) !important; }
+#contact_info { color: var(--m-ink) !important; font-weight: 600; }
+.msg_text_inner, .msg_text_inner .msg_plain_part { font-family: var(--bs-body-font-family) !important; font-size: var(--fs-16) !important; line-height: 1.6; max-width: 72ch; padding: var(--m-sp-6) var(--m-sp-6) !important; }
+.msg_text_inner pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--fs-14); }
+@media (max-width: 767px) { .content_cell .msg_text_inner, .content_cell .msg_text_inner .msg_plain_part { padding: var(--m-sp-4) !important; } }
+.msg_actions .btn-outline-secondary, .msg_actions .hlink:not(.dropdown-item) { color: var(--m-ink) !important; font-size: var(--fs-14) !important; min-height: 36px; padding: 6px 12px; border: 1px solid var(--m-edge) !important; background: var(--m-bg) !important; }
+.msg_actions .hlink.reply_link { background: var(--m-acc) !important; color: var(--m-on-acc) !important; border-color: var(--m-acc) !important; }
+/* Cypht's own .msg_actions .btn-outline-secondary:hover sets the text to the page colour (!important): every quiet button went blank under the pointer. */
+.msg_actions .btn-outline-secondary:hover, .msg_actions .hlink:not(.dropdown-item):hover { color: var(--m-ink) !important; background: var(--m-field) !important; }
+.msg_actions .hlink.reply_link:hover { background: color-mix(in srgb, var(--m-acc) 88%, var(--m-ink)) !important; color: var(--m-on-acc) !important; }
+.msg_actions .btn-outline-secondary.show, .msg_actions .hlink:not(.dropdown-item).show { color: var(--m-ink) !important; background: var(--m-sel) !important; }
+@media (max-width: 767px) { .msg_actions .all_headers, .msg_actions #show_message_source, .msg_actions #unread_message { display: none !important; } }
+.reply_all_link.disabled_link { display: none; }
+.msg_parts .part_encoding, .msg_parts .part_charset { display: none; }
+.msg_parts td { font-size: var(--fs-14); padding: 6px 12px 6px 0; border: 0; }
+.msg_parts { border-top: 1px solid var(--m-rule); margin-top: var(--m-sp-4); }
+.content_title .path_delim { font-size: 12px; color: var(--m-mute); margin: 0 6px; }
+body:has(.msg_text) .content_title a { color: var(--m-ink); text-decoration: none; }
+@media (max-width: 767px) { body:has(.msg_text) .content_title { font-size: var(--fs-16) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+tr.next .nlink { font-size: var(--fs-14) !important; color: var(--m-mute) !important; }
+.prevnext { font-size: 14px !important; color: var(--m-mute) !important; }
+
+/* Page: compose */
+.compose_container .compose_to { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 6px 4px !important; font-size: var(--fs-16); }
+.compose_container { padding: 6px 44px 6px 12px !important; min-height: 48px; }
+.toggle_recipients .bi { color: var(--m-mute) !important; font-size: 20px !important; }
+.toggle_recipients .bi-plus-square-fill::before { content: "\f64d"; }
+.compose_form { max-width: 880px; padding: var(--m-sp-6) !important; }
+.compose_form .btn { min-height: 36px; font-size: var(--fs-14) !important; }
+.compose_form .smtp_send_placeholder { padding: 0 20px; font-size: var(--fs-16) !important; }
+.compose_form .float-end { margin-left: var(--m-sp-2) !important; }
+.compose_form .compose_body { min-height: 320px !important; font-size: var(--fs-16) !important; line-height: 1.6; }
+
+/* Page: contacts */
+.category-tab .tab-description { display: none !important; }
+.category-tab .tab-badge, .contact-list-header .list-count { background: transparent !important; color: var(--m-mute) !important; font-size: var(--fs-13) !important; font-weight: 600; border: 1px solid var(--m-rule); border-radius: 999px; min-width: 24px; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; }
+.category-tab .tab-icon, .category-tab .tab-icon .bi { color: var(--m-mute) !important; background: transparent !important; }
+.category-tab.active .tab-icon .bi { color: var(--m-acc) !important; }
+.category-tab .tab-title { font-size: var(--fs-16) !important; font-weight: 600; }
+.contact-list-header h2 { font-size: var(--fs-18) !important; }
+.contacts_content .category-tabs-container { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.contacts_content .contact-list-section { border: 1px solid var(--m-rule) !important; border-radius: var(--m-r-l) !important; box-shadow: none !important; }
+.contact-list-header { border-bottom: 1px solid var(--m-rule) !important; }
+
+/* Page: servers */
+.server_content .server_section > a, .server_content .server_section > a:hover { color: var(--m-ink) !important; font-size: var(--fs-16) !important; font-weight: 600 !important; text-decoration: none; }
+.server_content .server_section { border-color: var(--m-rule) !important; padding: 14px var(--m-sp-2) !important; }
+.server_content .server_section .bi { font-size: 16px !important; color: var(--m-mute) !important; }
+.server_content .server_count, .server_content [class$="_server_count"] { font-size: var(--fs-14) !important; color: var(--m-mute) !important; }
+
+/* Page: settings */
+.settings_subtitle { font-size: var(--fs-18) !important; padding: var(--m-sp-4) 0 !important; }
+.settings_table td { font-size: var(--fs-16); }
+.settings_table label { font-size: var(--fs-16) !important; color: var(--m-ink) !important; }
+
+/* Page: profiles */
+.profile_content table th { font-size: var(--fs-13) !important; }
+.profile_content table td { font-size: var(--fs-14); }
+@media (max-width: 767px) { .profile_content { overflow-x: auto; } }
+
+/* Page: folders */
+.account_folder_block { border-radius: var(--m-r-l) !important; }
+.account_folder_header { background: transparent !important; font-size: var(--fs-16); font-weight: 600; min-height: 48px; padding: 0 var(--m-sp-4) !important; cursor: pointer; }
+.account_folder_header .bi { color: var(--m-mute); }
+
+/* Page: folder subscription */
+#form_folder_imap { max-width: 480px; }
+#form_folder_imap select { font-size: var(--fs-16); }
+
+/* Page: save settings */
+.save_details { max-width: 72ch; font-size: var(--fs-16); color: var(--m-mute); }
+.save_perm_form .btn:not(.btn-primary) { background: var(--m-bg) !important; color: var(--m-ink) !important; border: 1px solid var(--m-edge) !important; font-weight: 400; }
+/* Both forms' fields share one wrapping row: password alone on a line (at most 360px), then the three buttons. */
+.save_perm_form { display: flex; flex-wrap: wrap; gap: var(--m-sp-2); }
+.save_perm_form form { display: contents; }
+.save_perm_form label { flex-basis: 100%; }
+.save_perm_form .save_settings_password { flex: 0 1 360px; margin: 0 max(0px, calc(100% - 360px)) 0 0 !important; }
+.save_perm_form .btn { margin: 0; }
+
+/* Page: logout */
+.vh-100:has(#confirm-logout) { background: var(--m-bg); }
+.vh-100:has(#confirm-logout) > p { font-size: var(--fs-21); font-weight: 600; margin-bottom: var(--m-sp-6); }
+.vh-100:has(#confirm-logout) .btn { min-height: 44px; padding: 0 20px; font-size: var(--fs-16) !important; }
+.vh-100:has(#confirm-logout) { padding: var(--m-sp-6) !important; }
+
+/* Page: phone menu */
+.nav-header .close-toggle .bi { color: var(--m-mute) !important; }
+.menu-toggle.hamburger-toggle { background: var(--m-bg) !important; border-bottom: 1px solid var(--m-rule); color: var(--m-ink) !important; }
+
+/* Dark-theme faults on Cypht's own pages */
+/* Cypht marks the folder under a dragged message with Bootstrap's .bg-secondary-subtle (a light grey in every theme), and its drag label is #fff. */
+.folder_list .bg-secondary-subtle { background: var(--m-soft) !important; border-radius: 7px; }
+.dragged_element { background: var(--m-raise) !important; color: var(--m-ink) !important; border: 1px solid var(--m-rule) !important; border-radius: var(--m-r); font-size: var(--fs-14); }
+/* F3: Sortable's ghost row is Bootstrap's .table-secondary (light grey cells); the text stays ink. */
+.message_table tr.table-secondary > td { background: var(--m-sel) !important; }
+/* Cypht's `.msg_text * { overflow-wrap: anywhere }` lets the shrink-to-fit Tags menu shrink to its longest letter and break names mid-word: size it to its content. */
+.msg_text .dropdown-menu { width: max-content; max-width: min(320px, 90vw); }
+/* Every sidebar row (not the search field) is one box: Cypht's padding all round, one right edge (nested folders too), the count at that edge, hover on the same box as the selection. */
+/* Cypht's imap site.css sets flex-direction: column on folder rows with children; every sidebar row stays a row. */
+.folder_list .folders li:not(.menu_search) { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 2px !important; border-radius: 7px; }
+.folder_list .folders li > ul { flex-basis: 100%; margin-right: -.3rem; }
+.folder_list .folders li > [class*="count"] { margin-left: auto !important; padding: 0 !important; }
+.folder_list .folders li > [class*="count"]:empty { display: none; }
+.folder_list .folders li > a:hover { background: transparent; }
+.folder_list .folders li:hover:not(:has(li:hover)):not(.selected_menu) { background: color-mix(in srgb, var(--m-ink) 6%, transparent); }
+/* No status-mark column. Each email-style row is a flex line: the subject takes the free width, and the marks
+   (answered, draft, attachment) sit just before the date, which ends 12px from the row's right edge as the checkbox starts 12px from its left.
+   Cypht writes the marks cell after the date, so `order` puts it first. Flag-only cells are empty (the flag shows after the subject). */
+.message_table:has(> tbody > tr > td.msg_date), .message_table:has(> tbody > tr > td.msg_date) > tbody { display: block; }
+.message_table tr:has(> td.msg_date) { display: flex; }
+.message_table tr:has(> td.msg_date) > td { flex: none; align-content: center; min-width: 0; }
+.message_table tr:has(> td.msg_date) > td.checkbox_cell { width: 32px; }
+.message_table tr:has(> td.msg_date) > td.source { width: 10%; }
+.message_table tr:has(> td.msg_date) > td.from { width: 15%; }
+.message_table tr:has(> td.msg_date) > td.subject { flex: 1 1 0; }
+.message_table tr:has(> td.msg_date) > td.icon { order: 1; padding: 0 !important; white-space: nowrap; }
+.message_table tr:has(> td.msg_date) > td.icon:not(:empty):not([title="Flagged"]) { padding-left: 12px !important; }
+.message_table tr:has(> td.msg_date) > td.icon > * + * { margin-left: 4px; }
+.message_table tr:has(> td.msg_date) > td.msg_date { order: 2; width: auto; padding-left: 6px !important; }
+.message_table td.icon[title="Flagged"] { font-size: 0; }   /* Accepted limit: text mode with a flag and another mark still shows its "F" */
+
+/* In dark mode the message body is on white, unless "light background" is off in the new interface (classic.js
+   sets data-mail-dark). The light values of the tokens come back inside it, so quoted text and links stay readable. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mail-dark]) .msg_text_inner {
+    --m-bg: #fcfcfb; --m-side: #f3f3f1; --m-ink: #1e1f23; --m-mute: #5f616a; --m-rule: #e4e4e1; --m-acc: #2f55b5; --m-field: #efefed; --m-soft: #e6ecf9; --m-raise: #fff;
+    --bs-body-color: #1e1f23; --bs-secondary-color: #5f616a; --bs-border-color: #e4e4e1; --bs-link-color: #2f55b5; --bs-link-color-rgb: 47, 85, 181; --bs-link-hover-color: #24438f;
+    background: #fff; color: #1e1f23; color-scheme: light; border-radius: var(--m-r);
+  }
+  :root:not([data-mail-dark]) .msg_text_inner a { color: #2f55b5; }
+}

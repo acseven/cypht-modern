@@ -1,0 +1,33 @@
+{
+  "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff": {
+    "file": "assets/source-sans-3-latin-400-normal-RR2C27NP.woff",
+    "src": "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2": {
+    "file": "assets/source-sans-3-latin-400-normal-DQi5PRDE.woff2",
+    "src": "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff": {
+    "file": "assets/source-sans-3-latin-600-normal-Ck0n4g8U.woff",
+    "src": "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff"
+  },
+  "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2": {
+    "file": "assets/source-sans-3-latin-600-normal-DeckBYAU.woff2",
+    "src": "node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2"
+  },
+  "src/main.tsx": {
+    "file": "assets/main-Bt4ewaRX.js",
+    "name": "main",
+    "src": "src/main.tsx",
+    "isEntry": true,
+    "css": [
+      "assets/main-CVXRfryy.css"
+    ],
+    "assets": [
+      "assets/source-sans-3-latin-400-normal-DQi5PRDE.woff2",
+      "assets/source-sans-3-latin-400-normal-RR2C27NP.woff",
+      "assets/source-sans-3-latin-600-normal-DeckBYAU.woff2",
+      "assets/source-sans-3-latin-600-normal-Ck0n4g8U.woff"
+    ]
+  }
+}

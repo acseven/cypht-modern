@@ -1,0 +1,46 @@
+# On a version tag vYYYY.MM.N: run the unit suites, build the client, pack modules/api_json into
+# cypht-modern-YYYY.MM.N.tar.gz (+ .sha256) and attach both to a GitHub release on this repository.
+# No image is built or published here.
+# The lab suites (integration, upstream, browser) need Dovecot and a Cypht checkout, so they run on the
+# lab machine before the tag is pushed; see lab/SETUP.md and docs/DEPLOY.md ("Release").
+name: release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
+jobs:
+  test-and-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the release and upload its files with the job token; nothing else
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Version from the git tag
+        id: ver
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          m=$(sed -n "s/.*define('MODERN_VERSION', '\([^']*\)').*/\1/p" modules/api_json/functions.php)
+          [ "$v" = "$m" ] || { echo "tag $v does not match MODERN_VERSION $m"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with: { php-version: "8.3" }
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "22.23.5" }
+      - run: cd client && npm ci --ignore-scripts && npx tsc --noEmit && npx vitest run
+      - run: cd client && npm run build
+      - name: Pack the module (built app included; no tests, client source or lab)
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          tar -czf "cypht-modern-$VERSION.tar.gz" modules/api_json
+          sha256sum "cypht-modern-$VERSION.tar.gz" > "cypht-modern-$VERSION.tar.gz.sha256"
+      - name: Attach to a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: gh release create "$GITHUB_REF_NAME" "cypht-modern-$VERSION.tar.gz" "cypht-modern-$VERSION.tar.gz.sha256" --repo "$GITHUB_REPOSITORY" --title "$VERSION" --notes "Cypht Modern $VERSION. See docs/DEPLOY.md, section Release."

@@ -1,0 +1,7 @@
+{
+  "name": "acseven/cypht-modern",
+  "description": "Modern client and JSON layer for Cypht",
+  "license": "LGPL-2.1-or-later",
+  "require-dev": { "phpunit/phpunit": "^11.0" },
+  "config": { "sort-packages": true }
+}

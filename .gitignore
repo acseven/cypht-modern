@@ -1,0 +1,8 @@
+vendor/
+client/node_modules/
+.phpunit.result.cache
+
+# Release tarballs are built from this repo (see docs/DEPLOY.md), not committed
+dist/
+.DS_Store
+__pycache__/

@@ -1,0 +1,194 @@
+# Cypht PR 2174: fix Outlook.com sign-in, token renewal and SMTP auth.
+# Source:  https://github.com/cypht-org/cypht/pull/2174 (merged commit 47250f9f8343b157ead3398c9bb3fa827252da04, 2026-12-09)
+# Licence: LGPL-2.1, as Cypht
+# Saved:   2026-12-21, unchanged from `gh pr diff 2174` (8 files).
+# Why:     Cypht 2.15.0 never renews Outlook.com/Office365 tokens, mis-parses the SMTP AUTH line (XOAUTH2 last) and
+#          signs in with the legacy login.live.com endpoints (no refresh token, no SMTP scope).
+# Apply:   deploy/Dockerfile, from /usr/local/share/cypht with -p1. The .env.example hunk is applied to .env there,
+#          because the image has no .env.example (it ships a copy of it as .env).
+# Drop:    when the Cypht release in use contains it (docs/DEPLOY.md, "Cypht patch"). Then delete this file and the
+#          patch step in deploy/Dockerfile.
+diff --git a/.env.example b/.env.example
+index 5a76df30ad..988800bce6 100644
+--- a/.env.example
++++ b/.env.example
+@@ -192,10 +192,10 @@ GMAIL_REFRESH_URI=https://www.googleapis.com/oauth2/v3/token
+ #aoutlook
+ OUTLOOK_CLIENT_ID=
+ OUTLOOK_CLIENT_SECRET=
+-OUTLOOK_CLIENT_URI=http://localhost/?page=home
+-OUTLOOK_AUTH_URI=https://login.live.com/oauth20_authorize.srf
+-OUTLOOK_TOKEN_URI=https://login.live.com/oauth20_token.srf
+-OUTLOOK_REFRESH_URI=https://login.live.com/oauth20_token.srf
++OUTLOOK_CLIENT_URI=http://localhost/
++OUTLOOK_AUTH_URI=https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize
++OUTLOOK_TOKEN_URI=https://login.microsoftonline.com/consumers/oauth2/v2.0/token
++OUTLOOK_REFRESH_URI=https://login.microsoftonline.com/consumers/oauth2/v2.0/token
+ 
+ #office365
+ OFFICE365_CLIENT_ID=
+diff --git a/config/oauth2.php b/config/oauth2.php
+index 21f5a812cc..7b196bc8e2 100644
+--- a/config/oauth2.php
++++ b/config/oauth2.php
+@@ -15,7 +15,9 @@
+     | to request unique access tokens for each account during the OAuth2 flow.
+     | Each token corresponds to a specific user's permissions and account data.
+     |
+-    | Outlook.com https://account.live.com/developers/applications/
++    | Outlook.com: https://entra.microsoft.com/ (App registrations). Personal
++    | Microsoft accounts don't allow a query string in the redirect URI, so
++    | register and use the bare site URL (e.g. http://localhost/).
+     | Gmail: https://console.developers.google.com/project
+     |
+     */
+@@ -34,10 +36,10 @@
+     'outlook' => [
+         'client_id'      => env('OUTLOOK_CLIENT_ID', ''),
+         'client_secret'  => env('OUTLOOK_CLIENT_SECRET', ''),
+-        'client_uri'     => env('OUTLOOK_CLIENT_URI', 'http://localhost/?page=home'),
+-        'auth_uri'       => env('OUTLOOK_AUTH_URI', 'https://login.live.com/oauth20_authorize.srf'),
+-        'token_uri'      => env('OUTLOOK_TOKEN_URI', 'https://login.live.com/oauth20_token.srf'),
+-        'refresh_uri'    => env('OUTLOOK_REFRESH_URI', 'https://login.live.com/oauth20_token.srf')
++        'client_uri'     => env('OUTLOOK_CLIENT_URI', 'http://localhost/'),
++        'auth_uri'       => env('OUTLOOK_AUTH_URI', 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize'),
++        'token_uri'      => env('OUTLOOK_TOKEN_URI', 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token'),
++        'refresh_uri'    => env('OUTLOOK_REFRESH_URI', 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token')
+     ],
+ 
+     //[office365]
+diff --git a/modules/core/functions.php b/modules/core/functions.php
+index bbbd6ea037..1a819d3315 100644
+--- a/modules/core/functions.php
++++ b/modules/core/functions.php
+@@ -384,6 +384,40 @@ function get_oauth2_data($config) {
+     ];
+ }}
+ 
++/**
++ * Get the Oauth2 client settings for an IMAP or SMTP server
++ * @subpackage core/functions
++ * @param array $server server details
++ * @param object $config site config object
++ * @return array client settings, empty if the server does not use a known provider
++ */
++if (!hm_exists('getOauth2ServerDetails')) {
++function getOauth2ServerDetails($server, $config) {
++    $oauth2Data = get_oauth2_data($config);
++    if (!empty($server['oauth2_provider']) && !empty($oauth2Data[$server['oauth2_provider']])) {
++        return $oauth2Data[$server['oauth2_provider']];
++    }
++    // Servers added before oauth2_provider was recorded
++    switch ($server['server'] ?? '') {
++        case 'imap.gmail.com':
++        case 'smtp.gmail.com':
++            return $oauth2Data['gmail'];
++        case 'imap-mail.outlook.com':
++        case 'smtp-mail.outlook.com':
++            return $oauth2Data['outlook'];
++        case 'imap-mail.office365.com':
++            return $oauth2Data['office365'];
++        case 'outlook.office365.com':
++        case 'smtp.office365.com':
++            // Outlook.com and Office365 accounts use the same hosts
++            if (!empty($oauth2Data['outlook']['client_id'])) {
++                return $oauth2Data['outlook'];
++            }
++            return $oauth2Data['office365'];
++    }
++    return [];
++}}
++
+ /**
+  * Process user input for a site setting and prep it to be saved
+  * @subpackage core/functions
+diff --git a/modules/imap/functions.php b/modules/imap/functions.php
+index c5eb1fc287..7766e660a2 100644
+--- a/modules/imap/functions.php
++++ b/modules/imap/functions.php
+@@ -901,17 +901,7 @@ function add_attached_images($txt, $uid, $struct, $imap) {
+ if (!hm_exists('imap_refresh_oauth2_token')) {
+ function imap_refresh_oauth2_token($server, $config) {
+     if ((int) $server['expiration'] <= time()) {
+-        $oauth2_data = get_oauth2_data($config);
+-        $details = array();
+-        if ($server['server'] == 'imap.gmail.com') {
+-            $details = $oauth2_data['gmail'];
+-        }
+-        elseif ($server['server'] == 'imap-mail.outlook.com') {
+-            $details = $oauth2_data['outlook'];
+-        }
+-        elseif ($server['server'] == 'imap-mail.office365.com') {
+-            $details = $oauth2_data['office365'];
+-        }
++        $details = getOauth2ServerDetails($server, $config);
+         if (!empty($details)) {
+             $oauth2 = new Hm_Oauth2($details['client_id'], $details['client_secret'], $details['client_uri']);
+             $result = $oauth2->refresh_token($details['refresh_uri'], $server['refresh_token']);
+diff --git a/modules/nux/modules.php b/modules/nux/modules.php
+index cf37f4e6b8..069cf061a8 100644
+--- a/modules/nux/modules.php
++++ b/modules/nux/modules.php
+@@ -123,7 +123,8 @@ public function process() {
+                         'expiration' => strtotime(sprintf("+%d seconds", $result['expires_in'])),
+                         'refresh_token' => $result['refresh_token'],
+ 			'auth' => 'xoauth2',
+-			'type' => $details['type']
++			'type' => $details['type'],
++                        'oauth2_provider' => $details['id'] ?? ''
+                     ));
+                     if (isset($details['smtp'])) {
+                         Hm_SMTP_List::add(array(
+@@ -136,7 +137,8 @@ public function process() {
+                             'pass' => $result['access_token'],
+                             'expiration' => strtotime(sprintf("+%d seconds", $result['expires_in'])),
+ 			    'refresh_token' => $result['refresh_token'],
+-			    'type' => 'smtp'
++			    'type' => 'smtp',
++                            'oauth2_provider' => $details['id'] ?? ''
+                         ));
+                         $this->session->record_unsaved('SMTP server added');
+                     }
+diff --git a/modules/nux/services.php b/modules/nux/services.php
+index 650f90ea65..de1270150f 100644
+--- a/modules/nux/services.php
++++ b/modules/nux/services.php
+@@ -46,7 +46,7 @@
+     'tls' => true,
+     'port' => 993,
+     'name' => 'Outlook.com',
+-    'scope' => 'wl.imap',
++    'scope' => 'https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access',
+     'smtp' => array(
+         'server' => 'smtp.office365.com',
+         'port' => 587,
+diff --git a/modules/smtp/hm-smtp.php b/modules/smtp/hm-smtp.php
+index 2baaecc2fe..c4ff408f64 100644
+--- a/modules/smtp/hm-smtp.php
++++ b/modules/smtp/hm-smtp.php
+@@ -278,7 +278,7 @@ function capabilities($ehlo_response) {
+                     break;
+                 case 'auth': // supported auth mechanisims
+                     $auth_mecs = array_slice($line[1], 1);
+-                    $this->supports_auth = array_map(function($v) { return mb_strtolower($v); }, $auth_mecs);
++                    $this->supports_auth = array_map(function($v) { return mb_strtolower(trim($v)); }, $auth_mecs);
+                     break;
+                 case 'dsn': // supports delivery status notifications
+                     $this->supports_dsn = true;
+diff --git a/modules/smtp/modules.php b/modules/smtp/modules.php
+index 24821240b2..00371390db 100644
+--- a/modules/smtp/modules.php
++++ b/modules/smtp/modules.php
+@@ -1836,11 +1836,7 @@ function smtp_server_dropdown($data, $output_mod, $recip, $selected_id=false) {
+ if (!hm_exists('smtp_refresh_oauth2_token')) {
+ function smtp_refresh_oauth2_token($server, $config) {
+     if (array_key_exists('expiration', $server) && (int) $server['expiration'] <= time()) {
+-        $oauth2_data = get_oauth2_data($config);
+-        $details = array();
+-        if ($server['server'] == 'smtp.gmail.com') {
+-            $details = $oauth2_data['gmail'];
+-        }
++        $details = getOauth2ServerDetails($server, $config);
+         if (!empty($details)) {
+             $oauth2 = new Hm_Oauth2($details['client_id'], $details['client_secret'], $details['client_uri']);
+             $result = $oauth2->refresh_token($details['refresh_uri'], $server['refresh_token']);

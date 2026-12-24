@@ -1,0 +1,49 @@
+[
+    {
+        "type": "multipart",
+        "subtype": "mixed",
+        "attributes": {
+            "boundary": "===============9116037410617290707=="
+        },
+        "disposition": false,
+        "language": false,
+        "location": false,
+        "subs": {
+            "0.1": {
+                "type": "text",
+                "subtype": "plain",
+                "attributes": {
+                    "charset": "utf-8"
+                },
+                "id": false,
+                "description": false,
+                "encoding": "7bit",
+                "size": "57",
+                "lines": "5",
+                "md5": false,
+                "disposition": false,
+                "file_attributes": false,
+                "langauge": false,
+                "location": false
+            },
+            "0.2": {
+                "type": "application",
+                "subtype": "pdf",
+                "attributes": false,
+                "id": false,
+                "description": false,
+                "encoding": "base64",
+                "size": "18",
+                "md5": false,
+                "file_attributes": {
+                    "attachment": [
+                        "filename",
+                        "Proposal_rev2.pdf"
+                    ]
+                },
+                "langauge": false,
+                "location": false
+            }
+        }
+    }
+]
