@@ -121,4 +121,5 @@ The model and its tests are in [SECURITY.md](SECURITY.md).
 
 - One stylesheet and one small script are added to every page (no Cypht files edited), with an "Open new interface" link that loads the full page. Colours follow the system theme.
 - When the operator sets `REDIRECT_AFTER_LOGIN=?page=modern`, the new interface opens on sign in and on the bare address. `?page=home` stays classic.
+- When Cypht cannot read a server reply, the page reloads once, then stops and shows a message until it is closed; Cypht alone reloads without end. Our script replaces Cypht's `logout()`, so no Cypht file changes and it works on the official image.
 - After "Save" on Cypht's save page you return to the page you came from. The server accepts only a plain `?page=` query of this app.

@@ -83,6 +83,22 @@
   }), true);
   // The new interface's per-device "light background" setting (same origin storage); on unless stored false.
   run(() => { if (JSON.parse(localStorage.getItem("modern.prefs") || "{}").lightMail === false) document.documentElement.setAttribute("data-mail-dark", ""); });
+  // Cypht calls logout() when it cannot read a reply; its own version only reloads, for ever if the reply stays bad.
+  // Reload once; if the same address asks again within 30 seconds, stop and say so.
+  const limitReload = () => { window.logout = () => {
+    const url = location.href;
+    let last = {};
+    try { last = JSON.parse(sessionStorage.getItem("modern.reload")) || {}; } catch (e) { /* no usable record */ }
+    if (last.url === url && Date.now() - last.at < 30000) {
+      Hm_Notices.show("The server sent a reply that could not be read. Reload the page to try again.", "danger", true, 86400);
+      return;
+    }
+    sessionStorage.setItem("modern.reload", JSON.stringify({ url, at: Date.now() }));
+    location.href = url;
+  }; };
+  // Cypht loads site.js with async, so it runs before or after this script. Its own logout() would replace ours, so wait for it.
+  if (typeof window.logout === "function") limitReload();
+  else document.querySelector('script[src*="site.js"]')?.addEventListener("load", limitReload);
   document.addEventListener("DOMContentLoaded", () => {
     remember();
     run(unsavedBar); run(messageHeader); run(composeFrom); run(emptyState); run(sidebar);
